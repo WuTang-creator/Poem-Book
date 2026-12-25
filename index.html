@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Of Strange and Beautiful Things</title>
+  <style>
+    :root {
+      --bg: #0b0a09;
+      --gold: #d6b36a;
+      --gold-dim: #9e7d3c;
+      --paper: #f6f1e6;
+      --paper-edge: #e5dcc9;
+      --ink: #221f1c;
+      --ink-soft: #5c544b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #1b1713 0%, var(--bg) 70%);
+      color: var(--gold);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    body.presenting .topbar,
+    body.presenting .controls,
+    body.presenting .hint {
+      display: none;
+    }
+
+    body.presenting {
+      padding: 8px;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.06em;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #171411;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: #28221b;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 980px;
+      perspective: 2200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .book {
+      width: 100%;
+      max-width: 880px;
+      aspect-ratio: 16 / 10;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      background: #13100d;
+      border: 1px solid rgba(214, 179, 106, 0.35);
+    }
+
+    .book.single-mode {
+      max-width: 480px;
+      aspect-ratio: 3 / 4.2;
+      grid-template-columns: 1fr;
+    }
+
+    .page {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 100, 70, 0.025) 0px,
+          rgba(120, 100, 70, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(90deg, rgba(0,0,0,0.06) 0%, transparent 5%, transparent 95%, rgba(0,0,0,0.06) 100%),
+        var(--paper);
+      color: var(--ink);
+      padding: 24px;
+      display: flex;
+      position: relative;
+      user-select: none;
+    }
+
+    .page-inner {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(92, 84, 75, 0.45);
+      outline: 1px solid rgba(92, 84, 75, 0.22);
+      outline-offset: 5px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .page.cover {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(214, 179, 106, 0.14), transparent 60%),
+        #0c0b0a;
+      color: var(--gold);
+      grid-column: 1 / -1;
+      padding: 28px;
+    }
+
+    .page.cover .page-inner {
+      border: 2px solid var(--gold-dim);
+      outline: 1px solid rgba(214, 179, 106, 0.35);
+      outline-offset: 7px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .cover-ornament {
+      font-size: 1.5rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+    }
+
+    .cover-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.6rem, 3.6vw, 2.7rem);
+      line-height: 1.2;
+      font-weight: normal;
+    }
+
+    .cover-title em {
+      display: block;
+      font-size: 0.72em;
+      font-style: italic;
+      margin: 4px 0;
+    }
+
+    .cover-rule {
+      width: 140px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 4px 0;
+    }
+
+    .cover-subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      color: #e2c588;
+    }
+
+    .page-num {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.25em;
+    }
+
+    .poem-body {
+      white-space: pre-wrap;
+      font-size: clamp(0.82rem, 1.25vw, 1rem);
+      line-height: 1.72;
+      margin: auto 0;
+      text-align: left;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .empty-page {
+      margin: auto;
+      color: var(--ink-soft);
+      font-style: italic;
+      font-family: Georgia, serif;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #a99875;
+      text-align: center;
+    }
+
+    .exit-present {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      display: none;
+      opacity: 0.65;
+    }
+
+    body.presenting .exit-present {
+      display: block;
+    }
+
+    .exit-present:hover {
+      opacity: 1;
+    }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-card {
+      background: #171411;
+      border: 1px solid var(--gold-dim);
+      border-radius: 6px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-card h3 {
+      font-family: Georgia, serif;
+      color: var(--gold);
+      font-weight: normal;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      background: #0d0b09;
+      color: var(--paper);
+      border: 1px solid var(--gold-dim);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .drawer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .flip-anim {
+      animation: pageTurn 0.28s ease;
+    }
+
+    @keyframes pageTurn {
+      0% { opacity: 0.55; transform: rotateY(10deg); }
+      100% { opacity: 1; transform: rotateY(0deg); }
+    }
+
+    @media (max-width: 720px) {
+      .book {
+        max-width: 460px;
+        aspect-ratio: 3 / 4.3;
+        grid-template-columns: 1fr;
+      }
+      .page.cover {
+        grid-column: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="exit-present" id="exitPresentBtn">Exit Present</button>
+
+  <div class="topbar">
+    <div class="brand">Of Strange and Beautiful Things</div>
+    <div class="btn-row">
+      <button id="addPoemBtn">+ Add Poem</button>
+      <button id="presentBtn">Present Mode</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="book" id="book"></div>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">&#8592; Prev</button>
+    <span id="statusText">Cover</span>
+    <button id="nextBtn">Next &#8594;</button>
+  </div>
+
+  <div class="hint">Click left/right edges, swipe on touchscreens, or use arrow keys to flip.</div>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-card">
+      <h3>Add a New Poem</h3>
+      <p style="font-size:0.82rem;color:#d6c7a8;">Saved in this browser so you can keep adding to the book over time.</p>
+      <textarea id="newPoemInput" placeholder="Write your next poem here..."></textarea>
+      <div class="drawer-actions">
+        <button id="cancelDrawerBtn">Cancel</button>
+        <button id="savePoemBtn">Save to Book</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "strange_beautiful_poems_v1";
+    const DEFAULT_POEMS = [{"num": 1, "text": "You hold my hand and my pupils widen\nMy palms get sweaty\nMy heart races\nDid you say something?\nI can't hear you over the beating of my heart"}, {"num": 2, "text": "From the tip of her toes to the crown of her head\nI am mesmerize by her beauty"}, {"num": 3, "text": "Everything about you encapsulates me"}, {"num": 4, "text": "How can you describe something so beautifully\nindescribable\nDescribing you begins limitation\nI will never run out of ways"}, {"num": 5, "text": "I think of you constantly\nEndlessly"}, {"num": 6, "text": "Swallow me whole"}, {"num": 7, "text": "You are the pull I will never reason with\nNor resist"}, {"num": 8, "text": "Come closer to me\nI want melt in your mouth\nAnd drawn in your warmth"}, {"num": 9, "text": "The leaves are turning red and orange\nIt's cold\nI love you\n-November 9th, 2026"}, {"num": 10, "text": "What is this love?\nI would return again and again and again\nJust to be in your arms"}, {"num": 11, "text": "Stay with me\nStay for me as you are"}, {"num": 12, "text": "I love her\nI will love her until the end\nI will start again at the beginning\nI want to have the honor to be able to devour her heart\nSwallow it and keep it safe\nKeep it so close to be that we share the same vessel\nI will love you ravishingly\nIt's sickening\nDisgusting\nMuy bellaco\nSuck you dry and fill up my bones\nI pulsate for you\nCome alive again my love and do the same\nTake everything of me\nAll I have and all I am is you\nYou are my flesh\nMy bones\nMy saliva"}, {"num": 13, "text": "When I have to go\nI lick my lips and swallow the taste of your kiss\nIn hopes to savor it until we meet again"}, {"num": 14, "text": "You have to know and believe that you’re the most\nbeautiful person in the world\nTo miss you is very easy\nTo want you is very easy\nYour silhouette\nThe flow of your shadow\nThe way you walk and how your hips sway\nEvery dip\nDimple\nCurve\nEvery mole\nEvery mark\nThe touch of your skin\nYou’re so soft and warm\nThe way your breasts sit\nThe shape\nThe color\nThe way they swell\nHow they feel in my mouth\nThe easy line that temps you to go from there to your hips\nHow easy it is to want\nTo need to kiss you everywhere\nthe shape of your tummy\nYour cute belly button\nHow wonderful you feel in my hands when I hold you\nHow warm you get in between your thighs\nWhen your hands lead to touch\nHow soft it is\nThe way it feels in my mouth\nHow I can have all of it\nWhen you take your hands and lead me where you want me to\ngo"}, {"num": 15, "text": "How soft your voice is\nThe sounds you make\nHow I can feel you breathing and the change in your\nbreaths\nHow shy you get\nHow intentional you are\nWhen you caress my face\nOr trace your hands along it\nWhen you squished my cheeks\nHow you kissed my neck\nWhen you take your foot and move it along in places\nThe way you look at me\nWhen you tell me what you want\nThe way your hips move\nHow beautiful you look on top"}, {"num": 16, "text": "I remember everything you’ve said\nI remember when you said I don’t have to before anything\nhappened as if you didn’t believe that I want to or that\nto even get to was something I never imagined\nWith you,\nYou miss moments because you make things intentional\nMemorable\nSpecial\nEnticing\nYou’re so sweet.\nEverything feels like a dream\nYou have to only be but so appreciative"}, {"num": 17, "text": "You look like a dream\nYou are a dream\nYou’re my dream\nI’m so in love with you"}, {"num": 18, "text": "You’re the most beautiful woman to ever grace the earth"}];
+
+    function loadPoems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_POEMS;
+    }
+
+    let poems = loadPoems();
+    let spreadIndex = 0; // 0 = cover, 1..N = spreads/pages
+
+    const bookEl = document.getElementById("book");
+    const statusEl = document.getElementById("statusText");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const presentBtn = document.getElementById("presentBtn");
+    const exitPresentBtn = document.getElementById("exitPresentBtn");
+    const addPoemBtn = document.getElementById("addPoemBtn");
+    const drawer = document.getElementById("drawer");
+    const cancelDrawerBtn = document.getElementById("cancelDrawerBtn");
+    const savePoemBtn = document.getElementById("savePoemBtn");
+    const newPoemInput = document.getElementById("newPoemInput");
+
+    function isSinglePage() {
+      return window.innerWidth <= 720;
+    }
+
+    function totalSteps() {
+      if (isSinglePage()) return poems.length; // 0 = cover, 1..poems.length = poem pages
+      return Math.ceil(poems.length / 2);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderPoemPage(poem) {
+      if (!poem) {
+        return `<div class="page"><div class="page-inner"><div class="empty-page">Blank page waiting for your next lines</div></div></div>`;
+      }
+      return `
+        <div class="page">
+          <div class="page-inner">
+            <div class="poem-body">${escapeHtml(poem.text)}</div>
+            <div class="page-num">&mdash; ${poem.num} &mdash;</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render(animate = true) {
+      const single = isSinglePage();
+      bookEl.classList.toggle("single-mode", single);
+
+      if (animate) {
+        bookEl.classList.remove("flip-anim");
+        void bookEl.offsetWidth;
+        bookEl.classList.add("flip-anim");
+      }
+
+      if (spreadIndex === 0) {
+        bookEl.innerHTML = `
+          <div class="page cover">
+            <div class="page-inner">
+              <div class="cover-ornament">&#10022; &#9789; &#10022;</div>
+              <div class="cover-title">Of Strange<em>and</em>Beautiful Things</div>
+              <div class="cover-rule"></div>
+              <div class="cover-subtitle">A Study in Tenderness</div>
+            </div>
+          </div>
+        `;
+        statusEl.textContent = "Cover";
+      } else if (single) {
+        const poem = poems[spreadIndex - 1];
+        bookEl.innerHTML = renderPoemPage(poem);
+        statusEl.textContent = `Page ${spreadIndex} of ${poems.length}`;
+      } else {
+        const startIdx = (spreadIndex - 1) * 2;
+        const leftPoem = poems[startIdx];
+        const rightPoem = poems[startIdx + 1];
+        bookEl.innerHTML = renderPoemPage(leftPoem) + renderPoemPage(rightPoem);
+        const maxSpread = totalSteps();
+        statusEl.textContent = `Spread ${spreadIndex} of ${maxSpread}`;
+      }
+
+      prevBtn.disabled = spreadIndex === 0;
+      nextBtn.disabled = spreadIndex >= totalSteps();
+    }
+
+    function goPrev() {
+      if (spreadIndex > 0) {
+        spreadIndex -= 1;
+        render(true);
+      }
+    }
+
+    function goNext() {
+      if (spreadIndex < totalSteps()) {
+        spreadIndex += 1;
+        render(true);
+      }
+    }
+
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+
+    bookEl.addEventListener("click", (e) => {
+      const rect = bookEl.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x < rect.width * 0.35) goPrev();
+      else goNext();
+    });
+
+    let touchStartX = null;
+    bookEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    bookEl.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (dx < -40) goNext();
+      if (dx > 40) goPrev();
+      touchStartX = null;
+    }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (drawer.classList.contains("open")) return;
+      if (e.key === "ArrowRight") goNext();
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "Escape") document.body.classList.remove("presenting");
+    });
+
+    presentBtn.addEventListener("click", () => {
+      document.body.classList.add("presenting");
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    exitPresentBtn.addEventListener("click", () => {
+      document.body.classList.remove("presenting");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    addPoemBtn.addEventListener("click", () => {
+      newPoemInput.value = "";
+      drawer.classList.add("open");
+      newPoemInput.focus();
+    });
+
+    cancelDrawerBtn.addEventListener("click", () => drawer.classList.remove("open"));
+
+    savePoemBtn.addEventListener("click", () => {
+      const text = newPoemInput.value.trim();
+      if (!text) return;
+      poems.push({ num: poems.length + 1, text });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(poems)); } catch (e) {}
+      drawer.classList.remove("open");
+      spreadIndex = totalSteps();
+      render(true);
+    });
+
+    window.addEventListener("resize", () => {
+      spreadIndex = Math.min(spreadIndex, totalSteps());
+      render(false);
+    });
+
+    render(false);
+  </script>
+</body>
+</html>
